@@ -2,6 +2,8 @@
 
 A responsive greeting maker for birthdays, anniversaries, weddings, friendship, family, festivals, milestones, and everyday encouragement. It is built with React, Vite, TypeScript, Tailwind CSS, Framer Motion, React Router, Lucide, QRCode, Three.js, and Firebase. It includes 24 occasions, ten editable designs, a live preview, personal and background image uploads, editable background/text colors, three synthesized soundtrack choices, an optional opening sound effect, a recipient reveal page, QR codes, WhatsApp sharing, and an in-browser demo mode.
 
+Occasions include New Year, birthday, anniversary, wedding, engagement, Valentine’s Day, friendship, family, thank you, congratulations, graduation, new baby, baby shower, get well soon, housewarming, retirement, farewell, Christmas, Diwali, Eid, Holi, Mother’s Day, Father’s Day, and just because.
+
 The site is installable as a Progressive Web App (PWA): use **Install app** in a supported browser, or the browser's **Add to Home Screen** option on iOS. The service worker caches the app shell and static assets for offline startup.
 
 ## Run locally
@@ -40,7 +42,7 @@ The repository includes `.github/workflows/deploy-pages.yml`. Pushes to `main` b
 
 ## Demo
 
-Visit `/wish/demo` for a built-in friendship sample reveal. Choose an occasion from the home page or editor; the selected greeting, heading, description, and message are carried into the live preview and recipient reveal. The editor also has a “Preview a friend’s wish” action; the sample is local UI content and is never written to the production Firestore collection.
+Visit `/wishes/wish/demo` on GitHub Pages (or `/wish/demo` on a root deployment) for a built-in friendship sample reveal. Choose an occasion from the home page or editor; the selected greeting, heading, description, and message are carried into the live preview and recipient reveal. The editor also has a “Preview a friend’s wish” action; the sample is local UI content and is never written to the production Firestore collection.
 
 ## Notes
 
