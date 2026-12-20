@@ -88,7 +88,7 @@ function Header() {
     <Link className="brand" to="/" aria-label="Midnight Wishes home"><span className="brand-mark"><Sparkles size={17} /></span><span>midnight<span className="brand-light"> wishes</span></span></Link>
     <button className="mobile-menu" aria-label="Toggle navigation" onClick={() => setMenuOpen(!menuOpen)}>{menuOpen ? <X size={20} /> : <Menu size={20} />}</button>
     <nav className={menuOpen ? 'nav-links nav-open' : 'nav-links'} onClick={() => setMenuOpen(false)}>
-      <a href="/#templates">Templates</a><a href="/#how-it-works">How it works</a><Link className="nav-cta" to="/create">Make a wish <ArrowRight size={15} /></Link>
+      <a href="#templates">Templates</a><a href="#how-it-works">How it works</a><Link className="nav-cta" to="/create">Make a wish <ArrowRight size={15} /></Link>
     </nav>
   </header>
 }

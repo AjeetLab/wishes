@@ -32,6 +32,10 @@ npm run preview
 
 Deploy the contents of `dist/` to any static host configured to serve `index.html` for SPA routes such as `/wish/:id`. For Firebase Hosting, use a rewrite to `/index.html`, then deploy the Firestore and Storage rules along with the site. Configure the six Firebase environment variables as build-time environment variables in your hosting provider. Do not commit `.env.local`.
 
+## GitHub Pages
+
+The repository includes `.github/workflows/deploy-pages.yml`. Pushes to `main` build the Vite app and publish it to GitHub Pages under `https://ajeetlab.github.io/wishes/`. Firebase variables can be stored as GitHub Actions secrets with the `VITE_FIREBASE_*` names shown in `.env.example`; the app also works in local-storage demo mode without them. The deployment workflow creates `404.html` as an SPA fallback for recipient routes such as `/wishes/wish/:id`.
+
 ## Demo
 
 Visit `/wish/demo` for a built-in friend-to-friend sample reveal. The editor also has a “Preview a friend’s wish” action; the sample is local UI content and is never written to the production Firestore collection.
