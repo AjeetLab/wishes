@@ -1,9 +1,10 @@
-import { lazy, Suspense, useEffect, useRef, useState, type ChangeEvent, type CSSProperties, type FormEvent } from 'react'
+import { lazy, Suspense, useEffect, useId, useRef, useState, type ChangeEvent, type CSSProperties, type FormEvent } from 'react'
 import { Link, Route, Routes, useNavigate, useParams } from 'react-router-dom'
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import { ArrowDown, ArrowLeft, ArrowRight, Check, ChevronDown, Copy, ExternalLink, Gift, Heart, Link2, LoaderCircle, Menu, Music2, Pause, Play, QrCode, Sparkles, Upload, Volume2, WandSparkles, X } from 'lucide-react'
 import { QRCodeSVG } from 'qrcode.react'
 import { defaultWish, demoWish, templates } from './templates'
+import { featuredOccasions, getOccasion, occasions } from './occasions'
 import type { Wish } from './types'
 
 const FireworksCanvas = lazy(() => import('./FireworksCanvas'))
@@ -20,6 +21,15 @@ const fallbackWish: Wish = { ...defaultWish, createdAt: Date.now() }
 
 function localWishes(): Record<string, Wish> {
   try { return JSON.parse(localStorage.getItem(storageKey) || '{}') as Record<string, Wish> } catch { return {} }
+}
+
+function GeminiMark() {
+  const gradientId = useId()
+  return <span className="brand-mark gemini-mark" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none">
+    <defs><linearGradient id={gradientId} x1="4" y1="27" x2="28" y2="4" gradientUnits="userSpaceOnUse"><stop stopColor="#66D6FF" /><stop offset=".52" stopColor="#A98BFF" /><stop offset="1" stopColor="#FFD788" /></linearGradient></defs>
+    <path d="M16 2.5c1.7 7.3 2.7 8.3 10 10-7.3 1.7-8.3 2.7-10 10-1.7-7.3-2.7-8.3-10-10 7.3-1.7 8.3-2.7 10-10Z" fill={`url(#${gradientId})`} />
+    <path d="M25 21c.65 2.85 1.15 3.35 4 4-2.85.65-3.35 1.15-4 4-.65-2.85-1.15-3.35-4-4 2.85-.65 3.35-1.15 4-4Z" fill={`url(#${gradientId})`} />
+  </svg></span>
 }
 
 function getWishUrl(wishId: string) {
@@ -90,10 +100,10 @@ function playFireworkSound() {
 function Header() {
   const [menuOpen, setMenuOpen] = useState(false)
   return <header className="topbar">
-    <Link className="brand" to="/" aria-label="Midnight Wishes home"><span className="brand-mark"><Sparkles size={17} /></span><span>midnight<span className="brand-light"> wishes</span></span></Link>
+    <Link className="brand" to="/" aria-label="Midnight Wishes home"><GeminiMark /><span>midnight<span className="brand-light"> wishes</span></span></Link>
     <button className="mobile-menu" aria-label="Toggle navigation" onClick={() => setMenuOpen(!menuOpen)}>{menuOpen ? <X size={20} /> : <Menu size={20} />}</button>
     <nav className={menuOpen ? 'nav-links nav-open' : 'nav-links'} onClick={() => setMenuOpen(false)}>
-      <a href="#templates">Templates</a><a href="#how-it-works">How it works</a><InstallAppControl /><Link className="nav-cta" to="/create">Make a wish <ArrowRight size={15} /></Link>
+      <a href="#occasions">Occasions</a><a href="#templates">Designs</a><InstallAppControl /><Link className="nav-cta" to="/create">Make a wish <ArrowRight size={15} /></Link>
     </nav>
   </header>
 }
@@ -172,6 +182,7 @@ function Starfield({ fireworks = false }: { fireworks?: boolean }) {
 
 function WishCard({ wish, opened = true, onOpen, compact = false }: { wish: Wish; opened?: boolean; onOpen?: () => void; compact?: boolean }) {
   const template = templates.find(item => item.id === wish.template) || templates[0]
+  const occasion = getOccasion(wish.occasion)
   const background = wish.backgroundImage
     ? `linear-gradient(180deg,rgba(8,8,7,.35),rgba(8,8,7,.68)),url("${wish.backgroundImage}") center/cover`
     : wish.backgroundColor || template.background
@@ -180,14 +191,14 @@ function WishCard({ wish, opened = true, onOpen, compact = false }: { wish: Wish
     <div className="card-corner corner-tl">✧</div><div className="card-corner corner-tr">✧</div><div className="card-corner corner-bl">✧</div><div className="card-corner corner-br">✧</div>
     {wish.photo && <img className="wish-photo" src={wish.photo} alt="Personal photo" />}
     {!opened ? <div className="card-sealed">
-      <div className="envelope-icon"><Gift size={38} strokeWidth={1.2} /></div><p className="eyebrow">A little something for you</p>
-      <h2>There’s a wish<br />with your name on it.</h2>
+      <div className="envelope-icon"><Gift size={38} strokeWidth={1.2} /></div><p className="eyebrow">A little {occasion.name.toLowerCase()} surprise</p>
+      <h2>There’s a little<br />love for you.</h2>
       <button className="gold-button" onClick={onOpen}>Open your surprise <Sparkles size={16} /></button>
     </div> : <div className={`card-content animate-${wish.animation || 'float'}`}>
-      <span className="card-year">✦ &nbsp; 2 0 2 7 &nbsp; ✦</span>
-      <p className="card-eyebrow">{wish.heading || 'Happy New Year'}</p>
-      <h2 className={`card-title text-${wish.textSize || 'large'}`}>{wish.receiver ? `Dear ${wish.receiver},` : 'Dear friend,'}<br /><span>Happy New Year</span></h2>
-      <p className="card-description">{wish.description || 'Here’s to a year of beautiful beginnings.'}</p>
+      <span className="card-year">✦ &nbsp; {occasion.marker} &nbsp; ✦</span>
+      <p className="card-eyebrow">{wish.heading || occasion.heading}</p>
+      <h2 className={`card-title text-${wish.textSize || 'large'}`}>{wish.receiver ? `Dear ${wish.receiver},` : 'Dear friend,'}<br /><span>{occasion.greeting}</span></h2>
+      <p className="card-description">{wish.description || occasion.description}</p>
       <div className="card-divider"><span>✦</span></div>
       <p className="card-message">{wish.message}</p>
       <p className="card-signoff">With love, <span>{wish.sender || 'Someone special'}</span></p>
@@ -203,8 +214,8 @@ function Home() {
       <Starfield fireworks />
       <div className="hero-copy">
         <motion.div className="hero-kicker" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}><span /> A little magic for your favourite people</motion.div>
-        <motion.h1 initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: .1, duration: .8 }}>Make their 2027<br /><span>feel unforgettable.</span></motion.h1>
-        <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: .3 }}>A heartfelt New Year wish, made just for them.<br className="desktop-break" /> Create a little moment they’ll want to keep.</motion.p>
+        <motion.h1 initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: .1, duration: .8 }}>Make their special day<br /><span>feel unforgettable.</span></motion.h1>
+        <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: .3 }}>Birthday, anniversary, festival, or just because.<br className="desktop-break" /> Turn the things you feel into a moment they’ll keep.</motion.p>
         <motion.div className="hero-actions" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: .45 }}>
           <button className="gold-button hero-button" onClick={() => navigate('/create')}>Create your wish <ArrowRight size={17} /></button>
           <a className="quiet-link" href="#templates">Explore templates <ArrowDown size={15} /></a>
@@ -214,16 +225,28 @@ function Home() {
       <div className="hero-art">
         <div className="orbit orbit-one" /><div className="orbit orbit-two" /><div className="orbit orbit-three" />
         <motion.div className="hero-card-wrap" animate={{ y: [0, -10, 0], rotate: [1, -1, 1] }} transition={{ duration: 7, repeat: Infinity, ease: 'easeInOut' }}>
-          <WishCard wish={{ ...fallbackWish, sender: 'A best friend', receiver: 'You', heading: 'To my favourite person', message: 'May all the good things find you this year. Let’s make more memories worth keeping.', description: 'Our next chapter starts here.' }} compact />
+          <WishCard wish={{ ...fallbackWish, occasion: 'birthday', sender: 'A best friend', receiver: 'You', heading: 'To my favourite person', message: 'May all the good things find you this year. Let’s make more memories worth keeping.', description: 'Our next chapter starts here.' }} compact />
         </motion.div>
         <span className="float-star float-star-a">✦</span><span className="float-star float-star-b">✧</span><span className="float-star float-star-c">✹</span>
       </div>
       <div className="scroll-cue"><span /> SCROLL TO DISCOVER</div>
     </section>
+    <section id="occasions" className="occasions-section section-wrap">
+      <div className="section-heading"><div><p className="eyebrow">Every reason to celebrate</p><h2>There’s a wish for <em>that.</em></h2></div><Link to="/create" className="text-link">Browse all occasions <ArrowRight size={15} /></Link></div>
+      <div className="occasion-gallery">{featuredOccasions.map(id => {
+        const occasion = getOccasion(id)
+        return <button className="occasion-card" key={occasion.id} onClick={() => navigate(`/create?occasion=${occasion.id}`)}>
+          <span className="occasion-icon" aria-hidden="true">{occasion.icon}</span>
+          <span className="occasion-name">{occasion.name}</span>
+          <ArrowRight size={14} className="occasion-arrow" />
+        </button>
+      })}</div>
+      <p className="occasion-note">Birthdays, weddings, big milestones, festivals, and all the little moments in between.</p>
+    </section>
     <section id="templates" className="templates-section section-wrap">
       <div className="section-heading"><div><p className="eyebrow">A wish, your way</p><h2>Made for <em>your people.</em></h2></div><Link to="/create" className="text-link">See all designs <ArrowRight size={15} /></Link></div>
       <div className="template-gallery">{templates.slice(0, 5).map((template, index) => <button className="template-tile" key={template.id} onClick={() => navigate(`/create?template=${template.id}`)}>
-        <span className="tile-art" style={{ '--tile-bg': template.background, '--tile-color': template.color, '--tile-accent': template.accent } as CSSProperties}><span className="tile-orb" /><span className="tile-symbol">{template.preview}</span><span className="tile-year">2027</span><span className="tile-happy">Happy New Year</span><span className="tile-stars">✦　✧　✦</span></span>
+        <span className="tile-art" style={{ '--tile-bg': template.background, '--tile-color': template.color, '--tile-accent': template.accent } as CSSProperties}><span className="tile-orb" /><span className="tile-symbol">{template.preview}</span><span className="tile-year">YOUR MOMENT</span><span className="tile-happy">Made for you</span><span className="tile-stars">✦　✧　✦</span></span>
         <span className="tile-label"><span>{template.name}</span><span className="tile-arrow"><ArrowRight size={14} /></span></span>
         {index === 0 && <span className="tile-tag">MOST LOVED</span>}
       </button>)}</div>
@@ -238,13 +261,13 @@ function Home() {
         ].map(step => <div className="step-card" key={step.n}><span className="step-number">{step.n}</span><span className="step-icon">{step.icon}</span><h3>{step.title}</h3><p>{step.body}</p></div>)}</div>
       </div>
     </section>
-    <section className="closing-cta"><Starfield /><div><p className="eyebrow">Their 2027 starts with you</p><h2>Say it in a way<br /><em>they’ll remember.</em></h2><button className="gold-button" onClick={() => navigate('/create')}>Make them a wish <ArrowRight size={17} /></button></div><span className="closing-spark">✧</span></section>
+    <section className="closing-cta"><Starfield /><div><p className="eyebrow">Every occasion deserves a little love</p><h2>Say it in a way<br /><em>they’ll remember.</em></h2><button className="gold-button" onClick={() => navigate('/create')}>Make them a wish <ArrowRight size={17} /></button></div><span className="closing-spark">✧</span></section>
     <Footer />
   </main>
 }
 
 function Footer() {
-  return <footer className="footer"><Link className="brand" to="/"><span className="brand-mark"><Sparkles size={15} /></span><span>midnight<span className="brand-light"> wishes</span></span></Link><span>Made for the people who make life brighter. <span className="footer-heart">♥</span></span><a href="https://wa.me/?text=Make%20someone%20a%20little%20New%20Year%20wish" target="_blank" rel="noreferrer">Share the good feeling <ExternalLink size={13} /></a></footer>
+  return <footer className="footer"><Link className="brand" to="/"><GeminiMark /><span>midnight<span className="brand-light"> wishes</span></span></Link><span>Made for the people who make life brighter. <span className="footer-heart">♥</span></span><a href="https://wa.me/?text=Make%20someone%20a%20little%20wish" target="_blank" rel="noreferrer">Share the good feeling <ExternalLink size={13} /></a></footer>
 }
 
 function WishPreview({ wish, opened = true }: { wish: Wish; opened?: boolean }) {
@@ -254,7 +277,10 @@ function WishPreview({ wish, opened = true }: { wish: Wish; opened?: boolean }) 
 function Editor() {
   const navigate = useNavigate()
   const [search] = useState(() => new URLSearchParams(window.location.search))
-  const [wish, setWish] = useState<Wish>(() => ({ ...fallbackWish, ...defaultWish, template: search.get('template') || 'royal' }))
+  const [wish, setWish] = useState<Wish>(() => {
+    const occasion = getOccasion(search.get('occasion') || 'new-year')
+    return { ...fallbackWish, ...defaultWish, occasion: occasion.id, heading: occasion.heading, description: occasion.description, message: occasion.message, template: search.get('template') || 'royal' }
+  })
   const [photo, setPhoto] = useState<string>()
   const [selectedFile, setSelectedFile] = useState<File>()
   const [selectedBackgroundFile, setSelectedBackgroundFile] = useState<File>()
@@ -286,6 +312,17 @@ function Editor() {
   }, [editId])
 
   const update = (key: keyof Wish, value: string | boolean) => setWish(previous => ({ ...previous, [key]: value }))
+  const changeOccasion = (id: string) => {
+    const occasion = getOccasion(id)
+    setWish(previous => ({
+      ...previous,
+      occasion: occasion.id,
+      heading: occasion.heading,
+      description: occasion.description,
+      message: occasion.message,
+    }))
+    setError('')
+  }
   const handlePhoto = (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0]
     if (!file) return
@@ -345,6 +382,7 @@ function Editor() {
         heading: wish.heading,
         description: wish.description,
         message: wish.message,
+        occasion: getOccasion(wish.occasion).id,
         template: wish.template,
         textColor: wish.textColor,
         ...(wish.backgroundColor ? { backgroundColor: wish.backgroundColor } : {}),
@@ -394,6 +432,7 @@ function Editor() {
         {step < 3 ? <AnimatePresence mode="wait"><motion.div key={step} initial={{ opacity: 0, x: 14 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -14 }} transition={{ duration: .2 }}>
           {step === 1 ? <>
             <div className="form-section-title"><span>01</span><div><h2>The people</h2><p>Start with who this little wish is for.</p></div></div>
+            <label className="field"><span>What are you celebrating?</span><span className="select-wrap"><select value={getOccasion(wish.occasion).id} onChange={event => changeOccasion(event.target.value)}>{occasions.map(occasion => <option key={occasion.id} value={occasion.id}>{occasion.icon} {occasion.name}</option>)}</select><ChevronDown size={15} /></span></label>
             <div className="field-grid"><label className="field"><span>Your name <i>FROM</i></span><input value={wish.sender} onChange={event => update('sender', event.target.value)} placeholder="e.g. Your name" maxLength={50} required /></label><label className="field"><span>Their name <i>TO</i></span><input value={wish.receiver} onChange={event => update('receiver', event.target.value)} placeholder="e.g. Your best friend" maxLength={50} required /></label></div>
             <label className="field"><span>Your little headline</span><input value={wish.heading} onChange={event => update('heading', event.target.value)} placeholder="A headline just for them" maxLength={55} /></label>
             <label className="field"><span>The note they’ll remember</span><textarea rows={4} value={wish.message} onChange={event => update('message', event.target.value)} placeholder="Say what you really mean..." maxLength={360} required /><small>{wish.message.length}/360 characters</small></label>
@@ -423,7 +462,7 @@ function Editor() {
         </motion.div></AnimatePresence> : <motion.div className="share-panel" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}>
           <span className="success-icon"><Check size={22} /></span><p className="eyebrow">Your wish is ready</p><h2>A little love,<br /><em>ready to send.</em></h2><p className="share-description">{firebaseEnabled ? 'Your wish is saved and ready to be opened anywhere.' : 'Your wish is saved on this device. Add Firebase to make links available to everyone.'}</p>
           <div className="share-url"><Link2 size={15} /><input value={shareUrl} readOnly aria-label="Shareable wish link" /><button type="button" onClick={copyLink} aria-label="Copy wish link">{copied ? <Check size={16} /> : <Copy size={16} />}</button></div>
-          <a className="gold-button whatsapp-button" href={`https://wa.me/?text=${encodeURIComponent(`A little New Year surprise for you ✨ ${shareUrl}`)}`} target="_blank" rel="noreferrer"><Heart size={16} /> Send with WhatsApp <ArrowRight size={16} /></a>
+          <a className="gold-button whatsapp-button" href={`https://wa.me/?text=${encodeURIComponent(`A little ${getOccasion(wish.occasion).name} surprise for you ✨ ${shareUrl}`)}`} target="_blank" rel="noreferrer"><Heart size={16} /> Send with WhatsApp <ArrowRight size={16} /></a>
           <button type="button" className="qr-button" onClick={() => setQrOpen(!qrOpen)}><QrCode size={16} /> {qrOpen ? 'Hide QR code' : 'Show QR code'}</button>
           {qrOpen && <div className="qr-box"><QRCodeSVG value={shareUrl} size={148} bgColor="transparent" fgColor="#f4d28a" includeMargin /><small>Scan to open your wish</small></div>}
           {editId && firebaseEnabled && <button type="button" className="text-link edit-wish" onClick={() => { setStep(2); setShareUrl('') }}>Edit your wish</button>}
@@ -446,6 +485,7 @@ function RecipientPage() {
   const [musicOn, setMusicOn] = useState(false)
   const [failure, setFailure] = useState('')
   const navigate = useNavigate()
+  const occasion = getOccasion(wish?.occasion)
   useSoundtrack(musicOn && Boolean(wish?.music) && opened, wish?.musicTrack || 'chimes')
   useEffect(() => {
     if (!wish?.expiresAt) return
@@ -477,8 +517,8 @@ function RecipientPage() {
   }, [failure, id, wish])
   if (loading) return <main className="recipient-page"><div className="loader-wrap"><span className="loader-spark">✧</span><p>Finding your little surprise...</p></div></main>
   if (!wish) return <main className="recipient-page"><div className="not-found"><span className="eyebrow">A little detour</span><h1>{failure || 'This wish isn’t here.'}</h1><button className="gold-button" onClick={() => navigate('/')}>Back to midnight wishes <ArrowRight size={15} /></button></div></main>
-  return <main className="recipient-page"><Starfield fireworks /><div className="recipient-top"><Link to="/" className="brand"><span className="brand-mark"><Sparkles size={15} /></span><span>midnight<span className="brand-light"> wishes</span></span></Link><span>MADE JUST FOR YOU</span></div>
-    <div className="recipient-center"><AnimatePresence mode="wait">{!opened ? <motion.div key="sealed" className="recipient-intro" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, scale: .96 }}><p className="eyebrow">Someone’s thinking of you</p><h1>A new year.<br /><em>A little love.</em></h1><p>{wish.sender} made you something special.</p><WishCard wish={wish} opened={false} onOpen={() => { if (wish.soundEffects) playFireworkSound(); setOpened(true) }} /></motion.div> : <motion.div key="opened" className="recipient-reveal" initial={{ opacity: 0, scale: .94, y: 20 }} animate={{ opacity: 1, scale: 1, y: 0 }} transition={{ duration: .6 }}><div className="confetti-burst" aria-hidden="true">{Array.from({ length: 22 }, (_, i) => <i key={i} style={{ left: `${(i * 17 + 2) % 96}%`, top: `${(i * 23 + 4) % 92}%`, transform: `rotate(${i * 28}deg)`, animationDelay: `${i * .055}s` }} />)}</div><p className="eyebrow">A wish for your 2027</p><WishCard wish={wish} /><p className="recipient-thanks">A little love from <span>{wish.sender}</span>. <span className="footer-heart">♥</span></p></motion.div>}</AnimatePresence>
+  return <main className="recipient-page"><Starfield fireworks /><div className="recipient-top"><Link to="/" className="brand"><GeminiMark /><span>midnight<span className="brand-light"> wishes</span></span></Link><span>MADE JUST FOR YOU</span></div>
+    <div className="recipient-center"><AnimatePresence mode="wait">{!opened ? <motion.div key="sealed" className="recipient-intro" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, scale: .96 }}><p className="eyebrow">Someone’s thinking of you</p><h1>A little love<br /><em>just for you.</em></h1><p>{wish.sender} made you a special {occasion.name.toLowerCase()} wish.</p><WishCard wish={wish} opened={false} onOpen={() => { if (wish.soundEffects) playFireworkSound(); setOpened(true) }} /></motion.div> : <motion.div key="opened" className="recipient-reveal" initial={{ opacity: 0, scale: .94, y: 20 }} animate={{ opacity: 1, scale: 1, y: 0 }} transition={{ duration: .6 }}><div className="confetti-burst" aria-hidden="true">{Array.from({ length: 22 }, (_, i) => <i key={i} style={{ left: `${(i * 17 + 2) % 96}%`, top: `${(i * 23 + 4) % 92}%`, transform: `rotate(${i * 28}deg)`, animationDelay: `${i * .055}s` }} />)}</div><p className="eyebrow">{occasion.name} wishes, made personal</p><WishCard wish={wish} /><p className="recipient-thanks">A little love from <span>{wish.sender}</span>. <span className="footer-heart">♥</span></p></motion.div>}</AnimatePresence>
     </div>
     <div className="recipient-bottom">{opened && wish.music && <button className="music-player" onClick={() => setMusicOn(!musicOn)}>{musicOn ? <Pause size={15} /> : <Play size={15} />}{musicOn ? 'Pause the soundtrack' : 'Play the soundtrack'} <Volume2 size={14} /></button>}<span>Made with love for the ones who matter.</span><Link to="/create">Make a wish for someone <ArrowRight size={14} /></Link></div>
   </main>

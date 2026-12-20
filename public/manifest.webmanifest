@@ -1,8 +1,8 @@
 {
   "id": "./",
-  "name": "Midnight Wishes — 2027",
-  "short_name": "Wishes 2027",
-  "description": "Create a personal New Year wish for your favourite people.",
+  "name": "Midnight Wishes",
+  "short_name": "Midnight Wishes",
+  "description": "Create personal wishes for every occasion and your favourite people.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

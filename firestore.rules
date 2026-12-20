@@ -3,7 +3,7 @@ service cloud.firestore {
   match /databases/{database}/documents {
     function validWish(data, wishId) {
       return data.keys().hasOnly([
-          'id', 'ownerUid', 'sender', 'receiver', 'heading', 'description',
+          'id', 'ownerUid', 'sender', 'receiver', 'occasion', 'heading', 'description',
           'message', 'template', 'textColor', 'font', 'textSize',
           'animation', 'music', 'musicTrack', 'soundEffects', 'backgroundColor',
           'backgroundImage', 'photo', 'createdAt', 'expiresAt'
@@ -11,6 +11,7 @@ service cloud.firestore {
         && data.id == wishId
         && data.sender is string && data.sender.size() > 0 && data.sender.size() <= 50
         && data.receiver is string && data.receiver.size() > 0 && data.receiver.size() <= 50
+        && data.occasion in ['new-year', 'birthday', 'anniversary', 'wedding', 'engagement', 'valentines', 'friendship', 'family', 'thank-you', 'congratulations', 'graduation', 'new-baby', 'baby-shower', 'get-well', 'housewarming', 'retirement', 'farewell', 'christmas', 'diwali', 'eid', 'holi', 'mothers-day', 'fathers-day', 'just-because']
         && data.heading is string && data.heading.size() <= 55
         && data.description is string && data.description.size() <= 80
         && data.message is string && data.message.size() >= 12 && data.message.size() <= 360

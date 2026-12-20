@@ -1,4 +1,5 @@
 import type { WishTemplate } from './types'
+import { getOccasion } from './occasions'
 
 export const templates: WishTemplate[] = [
   { id: 'royal', name: 'Royal Gold', category: 'Most loved', color: '#f4d28a', background: 'linear-gradient(145deg,#17120c,#362617 56%,#100e0b)', accent: '#e8b95f', preview: '✦' },
@@ -16,9 +17,10 @@ export const templates: WishTemplate[] = [
 export const defaultWish = {
   sender: '',
   receiver: '',
-  heading: 'Happy New Year',
-  description: 'Here’s to a year of beautiful beginnings.',
-  message: 'May 2027 bring you endless reasons to smile, big dreams to chase, and little moments that make life wonderful. So grateful to have you in my life.',
+  occasion: 'new-year',
+  heading: getOccasion('new-year').heading,
+  description: getOccasion('new-year').description,
+  message: getOccasion('new-year').message,
   template: 'royal',
   textColor: '#f4d28a',
   backgroundColor: '',
@@ -32,10 +34,11 @@ export const defaultWish = {
 
 export const demoWish = {
   ...defaultWish,
+  occasion: 'friendship',
   sender: 'Aarav',
   receiver: 'My Favourite Human',
   heading: 'To my amazing friend',
   description: 'The best is yet to come.',
-  message: 'Thanks for making every ordinary day a little more extraordinary. Here’s to more laughs, late-night talks, and unforgettable memories in 2027. Happy New Year, bestie!',
+  message: 'Thanks for making every ordinary day a little more extraordinary. Here’s to more laughs, late-night talks, and unforgettable memories together. So lucky to have you, bestie!',
   template: 'friendship',
 }

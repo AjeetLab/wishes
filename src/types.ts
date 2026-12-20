@@ -2,6 +2,7 @@ export type Wish = {
   id?: string
   sender: string
   receiver: string
+  occasion: string
   heading: string
   description: string
   message: string
