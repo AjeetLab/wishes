@@ -22,6 +22,11 @@ function localWishes(): Record<string, Wish> {
   try { return JSON.parse(localStorage.getItem(storageKey) || '{}') as Record<string, Wish> } catch { return {} }
 }
 
+function getWishUrl(wishId: string) {
+  const baseUrl = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL : `${import.meta.env.BASE_URL}/`
+  return new URL(`${baseUrl}wish/${wishId}`, window.location.origin).toString()
+}
+
 const soundtracks: Record<string, { notes: number[]; wave: OscillatorType; interval: number; volume: number }> = {
   chimes: { notes: [392, 494, 587, 494, 440, 523, 659, 523], wave: 'sine', interval: 850, volume: 0.035 },
   piano: { notes: [262, 330, 392, 523, 392, 330, 294, 440], wave: 'triangle', interval: 680, volume: 0.045 },
@@ -299,13 +304,13 @@ function Editor() {
         const docs = localWishes()
         docs[wishId] = payload
         localStorage.setItem(storageKey, JSON.stringify(docs))
-        setShareUrl(`${window.location.origin}/wish/${wishId}`)
+        setShareUrl(getWishUrl(wishId))
         setEditId(wishId)
       } else {
         const docs = localWishes()
         docs[wishId] = payload
         localStorage.setItem(storageKey, JSON.stringify(docs))
-        setShareUrl(`${window.location.origin}/wish/${wishId}`)
+        setShareUrl(getWishUrl(wishId))
         setEditId(wishId)
       }
       setStep(3)
