@@ -1,0 +1,45 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function validWish(data, wishId) {
+      return data.keys().hasOnly([
+          'id', 'ownerUid', 'sender', 'receiver', 'heading', 'description',
+          'message', 'template', 'textColor', 'font', 'textSize',
+          'animation', 'music', 'musicTrack', 'soundEffects', 'backgroundColor',
+          'backgroundImage', 'photo', 'createdAt', 'expiresAt'
+        ])
+        && data.id == wishId
+        && data.sender is string && data.sender.size() > 0 && data.sender.size() <= 50
+        && data.receiver is string && data.receiver.size() > 0 && data.receiver.size() <= 50
+        && data.heading is string && data.heading.size() <= 55
+        && data.description is string && data.description.size() <= 80
+        && data.message is string && data.message.size() >= 12 && data.message.size() <= 360
+        && data.template in ['royal', 'luxury', 'fireworks', 'romantic', 'friendship', 'family', 'colorful', 'starry', 'neon', 'white-gold']
+        && data.textColor.matches('^#[0-9A-Fa-f]{6}$')
+        && (!('backgroundColor' in data) || data.backgroundColor.matches('^#[0-9A-Fa-f]{6}$'))
+        && (!('backgroundImage' in data) || (data.backgroundImage is string && data.backgroundImage.matches('https://firebasestorage.googleapis.com/.*')))
+        && data.font in ['Cormorant Garamond', 'DM Sans', 'Playfair Display', 'Georgia']
+        && data.textSize in ['small', 'medium', 'large']
+        && data.animation in ['float', 'pulse', 'still']
+        && data.music is bool
+        && data.musicTrack in ['chimes', 'piano', 'starlight']
+        && data.soundEffects is bool
+        && data.createdAt is int
+        && (!('expiresAt' in data) || data.expiresAt is int)
+        && (!('photo' in data) || (data.photo is string && data.photo.matches('https://firebasestorage.googleapis.com/.*')));
+    }
+
+    match /wishes/{wishId} {
+      allow get: if true;
+      allow list: if false;
+      allow create: if request.auth != null
+        && request.resource.data.ownerUid == request.auth.uid
+        && validWish(request.resource.data, wishId);
+      allow update: if request.auth != null
+        && resource.data.ownerUid == request.auth.uid
+        && request.resource.data.ownerUid == request.auth.uid
+        && validWish(request.resource.data, wishId);
+      allow delete: if false;
+    }
+  }
+}
