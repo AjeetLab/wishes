@@ -93,9 +93,72 @@ function Header() {
     <Link className="brand" to="/" aria-label="Midnight Wishes home"><span className="brand-mark"><Sparkles size={17} /></span><span>midnight<span className="brand-light"> wishes</span></span></Link>
     <button className="mobile-menu" aria-label="Toggle navigation" onClick={() => setMenuOpen(!menuOpen)}>{menuOpen ? <X size={20} /> : <Menu size={20} />}</button>
     <nav className={menuOpen ? 'nav-links nav-open' : 'nav-links'} onClick={() => setMenuOpen(false)}>
-      <a href="#templates">Templates</a><a href="#how-it-works">How it works</a><Link className="nav-cta" to="/create">Make a wish <ArrowRight size={15} /></Link>
+      <a href="#templates">Templates</a><a href="#how-it-works">How it works</a><InstallAppControl /><Link className="nav-cta" to="/create">Make a wish <ArrowRight size={15} /></Link>
     </nav>
   </header>
+}
+
+type InstallPromptEvent = Event & {
+  prompt: () => Promise<void>
+  userChoice: Promise<{ outcome: 'accepted' | 'dismissed'; platform: string }>
+}
+
+function InstallAppControl() {
+  const [installPrompt, setInstallPrompt] = useState<InstallPromptEvent | null>(null)
+  const [showHelp, setShowHelp] = useState(false)
+  const [installed, setInstalled] = useState(() => window.matchMedia('(display-mode: standalone)').matches)
+  const isAppleMobile = /iPhone|iPad|iPod/i.test(navigator.userAgent)
+
+  useEffect(() => {
+    const handleInstallPrompt = (event: Event) => {
+      event.preventDefault()
+      setInstallPrompt(event as InstallPromptEvent)
+    }
+    const handleInstalled = () => {
+      setInstalled(true)
+      setInstallPrompt(null)
+      setShowHelp(false)
+    }
+    window.addEventListener('beforeinstallprompt', handleInstallPrompt)
+    window.addEventListener('appinstalled', handleInstalled)
+    return () => {
+      window.removeEventListener('beforeinstallprompt', handleInstallPrompt)
+      window.removeEventListener('appinstalled', handleInstalled)
+    }
+  }, [])
+
+  const install = async () => {
+    if (!installPrompt) {
+      setShowHelp(true)
+      return
+    }
+    await installPrompt.prompt()
+    const choice = await installPrompt.userChoice
+    setInstallPrompt(null)
+    if (choice.outcome === 'accepted') setInstalled(true)
+  }
+
+  if (installed) return <span className="installed-label"><Check size={14} /> Installed</span>
+
+  return <>
+    <button className="install-app-button" type="button" onClick={() => void install()}><DownloadIcon /> Install app</button>
+    {showHelp && <div className="install-help-backdrop" onMouseDown={event => { if (event.target === event.currentTarget) setShowHelp(false) }}>
+      <section className="install-help" role="dialog" aria-modal="true" aria-labelledby="install-title">
+        <button className="install-help-close" type="button" aria-label="Close install instructions" onClick={() => setShowHelp(false)}><X size={18} /></button>
+        <span className="install-help-icon"><Gift size={21} /></span>
+        <p className="eyebrow">Take the wishes with you</p>
+        <h2 id="install-title">Add to your home screen</h2>
+        {isAppleMobile
+          ? <p>In Safari, tap <b>Share</b> and choose <b>Add to Home Screen</b>.</p>
+          : <p>Open your browser menu <b>⋮</b> and choose <b>Install app</b> or <b>Add to Home screen</b>.</p>}
+        <button className="gold-button" type="button" onClick={() => setShowHelp(false)}>Got it <Check size={15} /></button>
+      </section>
+    </div>}
+  </>
+}
+
+function DownloadIcon() {
+  return <svg aria-hidden="true" viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M8 2v8m0 0 3-3m-3 3L5 7M3 11v2h10v-2" /></svg>
 }
 
 function Starfield({ fireworks = false }: { fireworks?: boolean }) {
